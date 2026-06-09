@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels>
+        <fullName>Intf_Default_Oppy_BP_Status_Sync</fullName>
+        <language>en_GB</language>
+        <protected>false</protected>
+        <shortDescription>Intf Default Oppy BP Status Sync</shortDescription>
+        <value>5 - Contrat signé</value>
+    </labels>
+    <labels>
+        <fullName>Intf_Default_Payment_Methods</fullName>
+        <language>en_GB</language>
+        <protected>false</protected>
+        <shortDescription>Intf_Default_Payment_Methods</shortDescription>
+        <value>I,J,L,P,S,D,H</value>
+    </labels>
+</CustomLabels>
