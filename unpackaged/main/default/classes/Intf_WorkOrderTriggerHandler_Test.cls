@@ -45,6 +45,7 @@ private class Intf_WorkOrderTriggerHandler_Test {
 
         Case caseInfo = new Case(
                 Asset = asset,
+            
                 Account = account,
                 Pays__c = 'France',
                 Rue_Lieu__c = 'Rue du test 1',
@@ -121,7 +122,7 @@ private class Intf_WorkOrderTriggerHandler_Test {
             	AssetId = asset.Id
         );
         insert wo;
-
+system.debug('wo.assetIsFromSap__c= '+wo.assetIsFromSap__c);
         Test.stopTest();
 
         List<Interface_monitoring__c> interfaceMonitorings = new List<Interface_monitoring__c>([SELECT Id, Status__c, Status_Code__c, OutgoingMessage__c, ResponseMessage__c FROM Interface_monitoring__c]);

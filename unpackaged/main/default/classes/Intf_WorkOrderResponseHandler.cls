@@ -13,6 +13,19 @@ public with sharing class Intf_WorkOrderResponseHandler implements Intf_Response
     private static final String WO_RECTYPE_YARD_CHECK_RO = 'Tour_de_parc_Lecture_Seule';
     private static final String WO_RECTYPE_YARD_CHECK_HAT = 'Tour_de_parc_Chapeau';
 
+    // Champs enrichis envoyés par Talend dans chaque bloc parcs du Tour de parc.
+    private static final Set<String> TDP_TECH_REPORT_FIELDS = new Set<String>{
+        'TECH_SAP_Carrosserie__c',
+        'TECH_SAP_DocumentsAdm__c',
+        'TECH_SAP_EclairageBatterie__c',
+        'TECH_SAP_FrigoCellule__c',
+        'TECH_SAP_FrigoGrp__c',
+        'TECH_SAP_Hayon__c',
+        'TECH_SAP_MOTEUR__c',
+        'TECH_SAP_Preventif__c',
+         'Km_constat__c'
+    };
+
     private static Map<String,String> agenceIdsByNames = new Map<String,String>();
     private static Map<String,String> accountIdsBySapAccountIds = new Map<String,String>();
     private static Map<String,String> assetIdsByNames = new Map<String,String>();
@@ -78,6 +91,7 @@ public with sharing class Intf_WorkOrderResponseHandler implements Intf_Response
                     try {
                         System.debug('===================== Intf_WorkOrderResponseHandler handleResponses workOrderSAPMessage : ' + interfaceResponse.Response_Message__c);
                         Intf_WorkOrderSAPMessage workOrderSAPMessage = (Intf_WorkOrderSAPMessage)JSON.deserialize(interfaceResponse.Response_Message__c, Intf_WorkOrderSAPMessage.class);
+                        Map<String, Map<String, Object>> rawParcsByAssetName = getRawParcsByAssetName(interfaceResponse.Response_Message__c);
                         System.debug('===================== Intf_WorkOrderResponseHandler handleResponses workOrderSAPMessage : ' + workOrderSAPMessage);
 
                         String sapId = workOrderSAPMessage.basicData.sapid;
@@ -113,7 +127,7 @@ public with sharing class Intf_WorkOrderResponseHandler implements Intf_Response
                             
                                     Datetime dateRealisation = getDateTimeFromString(parc.daterealisation);
                             
-                                    childrenWOs.add(new WorkOrder(
+                                    WorkOrder childWO = new WorkOrder(
                                         Status = workOrderSAPMessage.basicData.statut,
                                         RecordTypeId = woRecTypeROId,
                                         AccountId = parentWO.AccountId,
@@ -122,7 +136,9 @@ public with sharing class Intf_WorkOrderResponseHandler implements Intf_Response
                                         TECH_MERGE_Observations__c = parc.observations,
                                         AssetId = assetIdsByNames.get(parc.numasset),
                                         Date_de_realisation__c = dateRealisation
-                                    ));
+                                    );
+                                    applyTdpTechReportFields(childWO, rawParcsByAssetName.get(parc.numasset));
+                                    childrenWOs.add(childWO);
                             
                                     if (dateRealisation != null && (latestDateRealisation == null || dateRealisation > latestDateRealisation)) {
                                         latestDateRealisation = dateRealisation;
@@ -181,6 +197,7 @@ public with sharing class Intf_WorkOrderResponseHandler implements Intf_Response
                                         wo.TECH_MERGE_Observations__c = parc.observations;
                                         wo.Status = workOrderSAPMessage.basicData.statut;
                                         wo.Date_de_realisation__c = dateRealisation;
+                                        applyTdpTechReportFields(wo, rawParcsByAssetName.get(parc.numasset));
                                         childWOsToUpdate.add(wo);
                                 
                                         if (dateRealisation != null && (latestDateRealisation == null || dateRealisation > latestDateRealisation)) {
@@ -317,6 +334,131 @@ public with sharing class Intf_WorkOrderResponseHandler implements Intf_Response
         update workordersToUpdate;
         update interfaceResponsesToUpdate;
 
+    }
+
+    private static Map<String, Map<String, Object>> getRawParcsByAssetName(String responseMessage) {
+        Map<String, Map<String, Object>> rawParcsByAssetName = new Map<String, Map<String, Object>>();
+
+        if (String.isBlank(responseMessage)) { return rawParcsByAssetName; }
+
+        Object rawPayload = JSON.deserializeUntyped(responseMessage);
+        if (!(rawPayload instanceof Map<String, Object>)) { return rawParcsByAssetName; }
+
+        Map<String, Object> payload = (Map<String, Object>)rawPayload;
+        Object rawParcs = payload.get('parcs');
+        if (!(rawParcs instanceof List<Object>)) { return rawParcsByAssetName; }
+
+        for (Object rawParc : (List<Object>)rawParcs) {
+            if (!(rawParc instanceof Map<String, Object>)) { continue; }
+
+            Map<String, Object> parcData = (Map<String, Object>)rawParc;
+            Object rawAssetName = parcData.get('numasset');
+            String assetName = rawAssetName == null ? null : String.valueOf(rawAssetName);
+
+            if (String.isNotBlank(assetName)) {
+                rawParcsByAssetName.put(assetName, parcData);
+            }
+        }
+
+        return rawParcsByAssetName;
+    }
+
+   private static void applyTdpTechReportFields(WorkOrder wo, Map<String, Object> parcData) {
+    if (wo == null || parcData == null) {
+        return;
+    }
+
+    Map<String, Schema.SObjectField> woFieldsByApiName = Schema.SObjectType.WorkOrder.fields.getMap();
+
+    for (String fieldApi : TDP_TECH_REPORT_FIELDS) {
+        // containsKey évite d'écraser une valeur existante si Talend n'envoie pas encore le champ.
+        if (!parcData.containsKey(fieldApi) || !woFieldsByApiName.containsKey(fieldApi)) {
+            continue;
+        }
+
+        Object rawValue = parcData.get(fieldApi);
+        Schema.DescribeFieldResult fieldDescribe = woFieldsByApiName.get(fieldApi).getDescribe();
+
+        Object convertedValue = convertJsonValueToWorkOrderFieldType(rawValue, fieldDescribe);
+
+        wo.put(fieldApi, convertedValue);
+    }
+}
+
+private static Object convertJsonValueToWorkOrderFieldType(
+    Object rawValue,
+    Schema.DescribeFieldResult fieldDescribe
+) {
+    if (rawValue == null) {
+        return null;
+    }
+
+    String valueAsString = String.valueOf(rawValue).trim();
+
+    if (String.isBlank(valueAsString)) {
+        return null;
+    }
+
+    Schema.DisplayType fieldType = fieldDescribe.getType();
+
+    try {
+        if (
+            fieldType == Schema.DisplayType.Double ||
+            fieldType == Schema.DisplayType.Currency ||
+            fieldType == Schema.DisplayType.Percent
+        ) {
+            return Decimal.valueOf(valueAsString);
+        }
+
+        if (fieldType == Schema.DisplayType.Integer) {
+            return Integer.valueOf(valueAsString);
+        }
+
+        if (fieldType == Schema.DisplayType.Boolean) {
+            return Boolean.valueOf(valueAsString);
+        }
+
+        if (fieldType == Schema.DisplayType.Date) {
+            return Date.valueOf(valueAsString);
+        }
+
+        if (fieldType == Schema.DisplayType.DateTime) {
+            return DateTime.valueOf(valueAsString);
+        }
+
+        // Pour les champs texte, picklist, textarea, etc.
+        return convertJsonValueToWorkOrderText(rawValue);
+
+    } catch (Exception e) {
+        System.debug(
+            LoggingLevel.WARN,
+            'Erreur conversion champ WorkOrder. Type=' + fieldType +
+            ', valeur=' + valueAsString +
+            ', erreur=' + e.getMessage()
+        );
+
+        // On évite de faire planter tout le traitement.
+        // Si la conversion échoue, on ne renseigne pas le champ.
+        return null;
+    }
+}
+
+    private static String convertJsonValueToWorkOrderText(Object rawValue) {
+        if (rawValue == null) { return null; }
+
+        if (rawValue instanceof List<Object>) {
+            List<String> values = new List<String>();
+            for (Object item : (List<Object>)rawValue) {
+                if (item != null && String.isNotBlank(String.valueOf(item))) {
+                    values.add(String.valueOf(item));
+                }
+            }
+
+            return values.isEmpty() ? null : String.join(values, '\n');
+        }
+
+        String textValue = String.valueOf(rawValue);
+        return String.isBlank(textValue) ? null : textValue;
     }
 
     private static void putDatetimeIfPresent(SObject rec, String fieldApi, String rawValue) {

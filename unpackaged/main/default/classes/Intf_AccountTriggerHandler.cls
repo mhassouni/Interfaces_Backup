@@ -146,7 +146,7 @@ public with sharing class Intf_AccountTriggerHandler {
         // }
 
         for (AccountContactRelation acr : [
-                SELECT Id, Contact.Fonction__c, Contact.ServiceDepartement__c, Contact.MobilePhone, Contact.Phone, Contact.Fax, Contact.Email, Contact.Salutation, Contact.FirstName, Contact.LastName, AccountId, Contact.TECH_SAP_Language__c, Contact.SAP_ID__c, ContactId
+                SELECT Id, Contact.Fonction__c, Contact.ServiceDepartement__c, Contact.MobilePhone, Contact.Telephone_fixe__c, Contact.Fax, Contact.Email, Contact.Salutation, Contact.FirstName, Contact.LastName, AccountId, Contact.TECH_SAP_Language__c, Contact.SAP_ID__c, ContactId
                 FROM AccountContactRelation
                 WHERE AccountId in :accsToSend.keySet()
         ]) {
