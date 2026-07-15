@@ -248,7 +248,7 @@ private class Intf_InterfaceRespTriggerHandler_Test {
 
         WorkOrder wo = [SELECT Id FROM WorkOrder WHERE AssetId = null];
 
-        String incomingMessage = '{"BasicData":{"sapid":"27284554","type":"Depannage_Vehicule","sapaccountid":"SAP-123454","infocontact":"Chauffeur Test -- 0634567789 -- Adresse: Rue du test 1 34566 TestVile FR","titreordre":"Depannage_Vehicule","statut":"Terminé","priorite":"Moyenne","TECH_AgenceIntervenante_Name__c":"","sfcaseid":""},"parcs":[{"organe":"Caisse","numasset":"PF-123456","notetravaux":"Je suis en panne","realtravaux":"Changement pièces","observations":"Défectueux","daterelisation":"20240325114541"},{"organe":"Caisse","numasset":"PF-123464","notetravaux":"Je suis en panne","realtravaux":"Changement pièces","observations":"Défectueux","daterelisation":"20240326140712"}]}';
+        String incomingMessage = '{"BasicData":{"sapid":"27284554","type":"Depannage_Vehicule","sapaccountid":"SAP-123454","infocontact":"Chauffeur Test -- 0634567789 -- Adresse: Rue du test 1 34566 TestVile FR","titreordre":"Depannage_Vehicule","statut":"Terminé","priorite":"Moyenne","TECH_AgenceIntervenante_Name__c":"","sfcaseid":""},"parcs":[{"organe":"Caisse","numasset":"PF-123456","notetravaux":"Je suis en panne","realtravaux":"Changement pièces","observations":"Défectueux","daterealisation":"20240325114541"},{"organe":"Caisse","numasset":"PF-123464","notetravaux":"Je suis en panne","realtravaux":"Changement pièces","observations":"Défectueux","daterelisation":"20240326140712"}]}';
 
         Interface_Response__c interfaceResponse = new Interface_Response__c(
                 CRM_Number__c = wo.Id,
@@ -277,7 +277,7 @@ private class Intf_InterfaceRespTriggerHandler_Test {
 
         WorkOrder wo = [SELECT Id FROM WorkOrder WHERE AssetId = null];
 
-        String incomingMessage = '{"BasicData":{"sapid":"27284554","type":"Depannage_Vehicule","sapaccountid":"SAP-123454","infocontact":"Chauffeur Test -- 0634567789 -- Adresse: Rue du test 1 34566 TestVile FR","titreordre":"Depannage_Vehicule","statut":"Terminé","priorite":"Moyenne","TECH_AgenceIntervenante_Name__c":"","sfcaseid":""},"parcs":[{"organe":"Caisse","numasset":"PF-123456","notetravaux":"Je suis en panne","realtravaux":"Changement pièces","observations":"Défectueux","daterelisation":"20240325114541"},{"organe":"Caisse","numasset":"PF-123464","notetravaux":"Je suis en panne","realtravaux":"Changement pièces","observations":"Défectueux","daterelisation":"20240326140712"}]}';
+        String incomingMessage = '{"BasicData":{"sapid":"27284554","type":"Depannage_Vehicule","sapaccountid":"SAP-123454","infocontact":"Chauffeur Test -- 0634567789 -- Adresse: Rue du test 1 34566 TestVile FR","titreordre":"Depannage_Vehicule","statut":"Terminé","priorite":"Moyenne","TECH_AgenceIntervenante_Name__c":"","sfcaseid":""},"parcs":[{"organe":"Caisse","numasset":"PF-123456","notetravaux":"Je suis en panne","realtravaux":"Changement pièces","observations":"Défectueux","daterealisation":"20240325114541"},{"organe":"Caisse","numasset":"PF-123464","notetravaux":"Je suis en panne","realtravaux":"Changement pièces","observations":"Défectueux","daterelisation":"20240326140712"}]}';
 
         Interface_Response__c interfaceResponse = new Interface_Response__c(
                 CRM_Number__c = wo.Id,
@@ -304,7 +304,7 @@ private class Intf_InterfaceRespTriggerHandler_Test {
         update account;
 
 
-        String incomingMessage = '{"BasicData":{"sapid":"27284554","type":"Tour_de_parc","sapaccountid":"SAP-123454","infocontact":"Chauffeur Test -- 0634567789 -- Adresse: Rue du test 1 34566 TestVile FR","titreordre":"Tour_de_parc","statut":"Terminé","priorite":"Moyenne","TECH_AgenceIntervenante_Name__c":"","sfcaseid":""},"parcs":[{"organe":"Caisse","numasset":"PF-123456","notetravaux":"Je suis en panne","realtravaux":"Changement pièces","observations":"Défectueux","daterelisation":"20240325114541"}]}';
+        String incomingMessage = '{"BasicData":{"sapid":"27284554","type":"Tour_de_parc","sapaccountid":"SAP-123454","infocontact":"Chauffeur Test -- 0634567789 -- Adresse: Rue du test 1 34566 TestVile FR","titreordre":"Tour_de_parc","statut":"Terminé","priorite":"Moyenne","TECH_AgenceIntervenante_Name__c":"","sfcaseid":""},"parcs":[{"organe":"Caisse","numasset":"PF-123456","notetravaux":"Je suis en panne","realtravaux":"Changement pièces","observations":"Défectueux","daterealisation":"20240325114541"}]}';
 
         Interface_Response__c interfaceResponse = new Interface_Response__c(
                 Response_Message__c = incomingMessage,
@@ -337,7 +337,7 @@ private class Intf_InterfaceRespTriggerHandler_Test {
         wo.SAP_ID__c = '27284554';
         update wo;
 
-        String incomingMessage = '{"BasicData":{"sapid":"27284554","type":"Tour_de_parc","sapaccountid":"SAP-123454","infocontact":"Chauffeur Test -- 0634567789 -- Adresse: Rue du test 1 34566 TestVile FR","titreordre":"Tour_de_parc","statut":"Terminé","priorite":"Moyenne","TECH_AgenceIntervenante_Name__c":"","sfcaseid":""},"parcs":[{"organe":"Caisse","numasset":"PF-123456","notetravaux":"Je suis en panne","realtravaux":"Changement pièces","observations":"Défectueux","daterelisation":"20240325114541"}]}';
+        String incomingMessage = '{"BasicData":{"sapid":"27284554","type":"Tour_de_parc","sapaccountid":"SAP-123454","infocontact":"Chauffeur Test -- 0634567789 -- Adresse: Rue du test 1 34566 TestVile FR","titreordre":"Tour_de_parc","statut":"Terminé","priorite":"Moyenne","TECH_AgenceIntervenante_Name__c":"","sfcaseid":""},"parcs":[{"organe":"Caisse","numasset":"PF-123456","notetravaux":"Je suis en panne","realtravaux":"Changement pièces","observations":"Défectueux","daterealisation":"20240325114541"}]}';
 
         Interface_Response__c interfaceResponse = new Interface_Response__c(
                 Response_Message__c = incomingMessage,
@@ -360,4 +360,166 @@ private class Intf_InterfaceRespTriggerHandler_Test {
         System.assertEquals('Done', interfaceResponse.Treatment_Status__c);
 
     }
+
+//new tests
+@IsTest
+static void testWorkOrderSapMessageBasicData() {
+
+    Intf_WorkOrderSAPMessage message =
+        new Intf_WorkOrderSAPMessage();
+
+    message.basicData =
+        new Intf_WorkOrderSAPMessage.BasicData();
+
+    message.basicData.type = 'Depannage_Vehicule';
+    message.basicData.sapaccountId = 'SAP-ACCOUNT-001';
+    message.basicData.infocontact = 'Chauffeur Test';
+    message.basicData.titreordre = 'Dépannage véhicule';
+    message.basicData.priorite = 'Moyenne';
+    message.basicData.sfcaseid = '500000000000001';
+    message.basicData.agenceintervenante = 'Agence Paris';
+    message.basicData.sapid = 'SAP-WO-001';
+    message.basicData.statut = 'Terminé';
+    message.basicData.earliestStartPermitted = '20260618120000';
+    message.basicData.startDate = '20260618130000';
+    message.basicData.endDate = '20260618150000';
+    message.basicData.nomTechnicien = 'Technicien Test';
+    message.basicData.origine = 'SAP';
+    message.basicData.typeOE = 'Correctif';
+    message.basicData.anomalie = 'Panne moteur';
+    message.basicData.datetimeArrivee = '20260618123000';
+    message.basicData.datetimeFin = '20260618150000';
+    message.basicData.datetimeRetour = '20260618160000';
+    message.basicData.datetimeDepart = '20260618110000';
+    message.basicData.Rue = '1 rue du Test';
+    message.basicData.CodePostal = '75001';
+    message.basicData.Ville = 'Paris';
+    message.basicData.Pays = 'France';
+    message.basicData.incident_client = 'Véhicule immobilisé';
+
+    System.assertEquals(
+        'Depannage_Vehicule',
+        message.basicData.type
+    );
+
+    System.assertEquals(
+        'SAP-ACCOUNT-001',
+        message.basicData.sapaccountId
+    );
+
+    System.assertEquals(
+        'Chauffeur Test',
+        message.basicData.infocontact
+    );
+
+    System.assertEquals(
+        'Dépannage véhicule',
+        message.basicData.titreordre
+    );
+
+    System.assertEquals(
+        'Moyenne',
+        message.basicData.priorite
+    );
+
+    System.assertEquals(
+        '500000000000001',
+        message.basicData.sfcaseid
+    );
+
+    System.assertEquals(
+        'Agence Paris',
+        message.basicData.agenceintervenante
+    );
+
+    System.assertEquals(
+        'SAP-WO-001',
+        message.basicData.sapid
+    );
+
+    System.assertEquals(
+        'Terminé',
+        message.basicData.statut
+    );
+
+    System.assertEquals(
+        '20260618120000',
+        message.basicData.earliestStartPermitted
+    );
+
+    System.assertEquals(
+        '20260618130000',
+        message.basicData.startDate
+    );
+
+    System.assertEquals(
+        '20260618150000',
+        message.basicData.endDate
+    );
+
+    System.assertEquals(
+        'Technicien Test',
+        message.basicData.nomTechnicien
+    );
+
+    System.assertEquals(
+        'SAP',
+        message.basicData.origine
+    );
+
+    System.assertEquals(
+        'Correctif',
+        message.basicData.typeOE
+    );
+
+    System.assertEquals(
+        'Panne moteur',
+        message.basicData.anomalie
+    );
+
+    System.assertEquals(
+        '20260618123000',
+        message.basicData.datetimeArrivee
+    );
+
+    System.assertEquals(
+        '20260618150000',
+        message.basicData.datetimeFin
+    );
+
+    System.assertEquals(
+        '20260618160000',
+        message.basicData.datetimeRetour
+    );
+
+    System.assertEquals(
+        '20260618110000',
+        message.basicData.datetimeDepart
+    );
+
+    System.assertEquals(
+        '1 rue du Test',
+        message.basicData.Rue
+    );
+
+    System.assertEquals(
+        '75001',
+        message.basicData.CodePostal
+    );
+
+    System.assertEquals(
+        'Paris',
+        message.basicData.Ville
+    );
+
+    System.assertEquals(
+        'France',
+        message.basicData.Pays
+    );
+
+    System.assertEquals(
+        'Véhicule immobilisé',
+        message.basicData.incident_client
+    );
+}
 }

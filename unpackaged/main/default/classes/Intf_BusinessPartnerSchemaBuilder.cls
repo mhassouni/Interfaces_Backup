@@ -43,9 +43,12 @@ public with sharing class Intf_BusinessPartnerSchemaBuilder {
 //        public ContactInfo ContactInfo;
         public List<Address> Addresses { get; set; }
         public List<ContactSAP> Contacts { get; set; }
-        
 
         public BusinessPartnerMsg(Opportunity oppy, Account acc, InvolvedStakeholder__c involvedStakeh, SalesAreaData__c sad, Framework_Agreement__c fag, Map<Id, Contact> cntcts, Map<Id, List<String>> rolesByCntctIds) {
+            this(oppy, acc, involvedStakeh, sad, fag, cntcts, rolesByCntctIds, false);
+        }
+
+        public BusinessPartnerMsg(Opportunity oppy, Account acc, InvolvedStakeholder__c involvedStakeh, SalesAreaData__c sad, Framework_Agreement__c fag, Map<Id, Contact> cntcts, Map<Id, List<String>> rolesByCntctIds, Boolean includeContactsWithoutRoleContact) {
 
             System.debug('========================== Intf_BusinessPartnerSchemaBuilder BusinessPartnerMsg sad: ' + sad);
             System.debug('========================== Intf_BusinessPartnerSchemaBuilder BusinessPartnerMsg Account: ' + acc);
@@ -56,89 +59,6 @@ public with sharing class Intf_BusinessPartnerSchemaBuilder {
             salesAreaData = sad;
             frameworkAgreement = fag;
 
-            // if(salesAreaData.LegalEntityName__c == null || salesAreaData.LegalEntityName__c == ''){
-            //     switch on account.Pays__c {
-            //         when 'FRANCE' {
-            //             chosenEntity = 'Petit Forestier Location';
-            //         }
-            //         when 'GUADELOUPE' {
-            //             chosenEntity = 'Petit Forestier Antilles';
-            //         }
-            //         when 'MARTINIQUE' {
-            //             chosenEntity = 'Petit Forestier Antilles';
-            //         }
-            //         when 'PAYS - BAS' {
-            //             chosenEntity = 'Petit Forestier Nederland';
-            //         }
-            //         when 'IRLANDE' {
-            //             chosenEntity = 'Petit Forestier Ireland Limited';
-            //         }
-            //         when 'POLOGNE' {
-            //             chosenEntity = 'Petit Forestier Polska';
-            //         }
-            //         when 'REPUBLIQUE TCHEQUE' {
-            //             chosenEntity = 'Petit Forestier Ceska Republika';
-            //         }
-            //         when 'ROYAUME UNI' {
-            //             chosenEntity = 'Petit Forestier Uk Limited';
-            //         }
-            //         when 'ESPAGNE' {
-            //             chosenEntity = 'Petit Forestier Espana';
-            //         }
-            //         when 'BELGIQUE' {
-            //             chosenEntity = 'Petit Forestier Belgique';
-            //         }
-            //         when 'LUXEMBOURG' {
-            //             chosenEntity = 'Petit Forestier Luxembourg';
-            //         }
-            //         when 'PORTUGAL' {
-            //             chosenEntity = 'Petit Forestier Portugal';
-            //         }
-            //         when 'ALLEMAGNE' {
-            //             chosenEntity = 'Petit Forestier Deutschland';
-            //         }
-            //         when 'REUNION' {
-            //             chosenEntity = 'Petit Forestier Reunion';
-            //         }
-            //         when 'AUTRICHE' {
-            //             chosenEntity = 'Petit Forestier Osterrieich Gmbh';
-            //         }
-            //         when 'HONGRIE' {
-            //             chosenEntity = 'PETIT FORESTIER MAGYARORSZÁG Kft';
-            //         }
-            //         when 'ITALIE' {
-            //             chosenEntity = 'Petit Forestier Italia';
-            //         }
-            //         when 'SUISSE' {
-            //             chosenEntity = 'Petit Forestier Suisse Sa';
-            //         }
-            //         when 'ETATS UNIS D\'AMERIQUE' {
-            //             chosenEntity = 'Mendon';
-            //         }
-            //         when 'MAROC' {
-            //             chosenEntity = 'Petit Forestier Maroc';
-            //         }
-            //         when 'AFRIQUE DU SUD' {
-            //             chosenEntity = 'Petit Forestier South Africa';
-            //         }
-            //         when 'BE' {
-            //             chosenEntity = 'Petit Forestier Belgique';
-            //         }
-            //         when 'LU' {
-            //             chosenEntity = 'Petit Forestier Luxembourg';
-            //         }
-            //         when 'EMIRATS ARABES' {
-            //             chosenEntity = 'Petit Forestier Emirats';
-            //         }
-            //         when else {
-            //             chosenEntity = 'Reways'; // ou une valeur par défaut
-            //         }
-            //     }
-            //     //salesAreaData.LegalEntityName__c = chosenEntity;
-            // } else {
-            //     chosenEntity = salesAreaData.LegalEntityName__c;            
-            // }
-
             this.messid = Intf_GenerallntService.getUMessageId();
             this.salesforceId = account.Id;
             this.sapId = account.Tech_SAP_Id__c;
@@ -148,8 +68,7 @@ public with sharing class Intf_BusinessPartnerSchemaBuilder {
             this.FinancialData = getB2BFinancialData();
 //            this.ContactInfo = getB2BContactInfo();
             this.Addresses = getB2BAddresses();
-            this.Contacts = getB2BContacts(cntcts, rolesByCntctIds);
-
+            this.Contacts = getB2BContacts(cntcts, rolesByCntctIds, includeContactsWithoutRoleContact);
         }
 
         public BusinessPartnerMsg(Opportunity oppy, Contact cntct, SalesAreaData__c sad) {
@@ -161,89 +80,6 @@ public with sharing class Intf_BusinessPartnerSchemaBuilder {
             contact = cntct;
             salesAreaData = sad;
 
-            // if(salesAreaData.LegalEntityName__c == null || salesAreaData.LegalEntityName__c == ''){
-            //     switch on contact.PaysFacturation__c {
-            //         when 'FRANCE' {
-            //             chosenEntity = 'Petit Forestier Location';
-            //         }
-            //         when 'GUADELOUPE' {
-            //             chosenEntity = 'Petit Forestier Antilles';
-            //         }
-            //         when 'MARTINIQUE' {
-            //             chosenEntity = 'Petit Forestier Antilles';
-            //         }
-            //         when 'PAYS - BAS' {
-            //             chosenEntity = 'Petit Forestier Nederland';
-            //         }
-            //         when 'IRLANDE' {
-            //             chosenEntity = 'Petit Forestier Ireland Limited';
-            //         }
-            //         when 'POLOGNE' {
-            //             chosenEntity = 'Petit Forestier Polska';
-            //         }
-            //         when 'REPUBLIQUE TCHEQUE' {
-            //             chosenEntity = 'Petit Forestier Ceska Republika';
-            //         }
-            //         when 'ROYAUME UNI' {
-            //             chosenEntity = 'Petit Forestier Uk Limited';
-            //         }
-            //         when 'ESPAGNE' {
-            //             chosenEntity = 'Petit Forestier Espana';
-            //         }
-            //         when 'BELGIQUE' {
-            //             chosenEntity = 'Petit Forestier Belgique';
-            //         }
-            //         when 'LUXEMBOURG' {
-            //             chosenEntity = 'Petit Forestier Luxembourg';
-            //         }
-            //         when 'PORTUGAL' {
-            //             chosenEntity = 'Petit Forestier Portugal';
-            //         }
-            //         when 'ALLEMAGNE' {
-            //             chosenEntity = 'Petit Forestier Deutschland';
-            //         }
-            //         when 'REUNION' {
-            //             chosenEntity = 'Petit Forestier Reunion';
-            //         }
-            //         when 'AUTRICHE' {
-            //             chosenEntity = 'Petit Forestier Osterrieich Gmbh';
-            //         }
-            //         when 'HONGRIE' {
-            //             chosenEntity = 'PETIT FORESTIER MAGYARORSZÁG Kft';
-            //         }
-            //         when 'ITALIE' {
-            //             chosenEntity = 'Petit Forestier Italia';
-            //         }
-            //         when 'SUISSE' {
-            //             chosenEntity = 'Petit Forestier Suisse Sa';
-            //         }
-            //         when 'ETATS UNIS D\'AMERIQUE' {
-            //             chosenEntity = 'Mendon';
-            //         }
-            //         when 'MAROC' {
-            //             chosenEntity = 'Petit Forestier Maroc';
-            //         }
-            //         when 'AFRIQUE DU SUD' {
-            //             chosenEntity = 'Petit Forestier South Africa';
-            //         }
-            //         when 'BE' {
-            //             chosenEntity = 'Petit Forestier Belgique';
-            //         }
-            //         when 'LU' {
-            //             chosenEntity = 'Petit Forestier Luxembourg';
-            //         }
-            //         when 'EMIRATS ARABES' {
-            //             chosenEntity = 'Petit Forestier Emirats';
-            //         }
-            //         when else {
-            //             chosenEntity = 'Reways'; // ou une valeur par défaut
-            //         }
-            //     }
-            //     //salesAreaData.LegalEntityName__c = chosenEntity;
-            // } else {
-            //     chosenEntity = salesAreaData.LegalEntityName__c;            
-            // }
-
             this.messid = Intf_GenerallntService.getUMessageId();
             this.salesforceId = contact.Id;
             this.sapId = contact.SAP_ID__c;
@@ -251,35 +87,198 @@ public with sharing class Intf_BusinessPartnerSchemaBuilder {
             this.Addresses = getB2CAddresses();
             this.FinancialData = getB2CFinancialData();
             this.AdditionnalData = getB2CAdditionnalData();
+        }
+    }
 
+    public class BusinessPartnerB2BCompositeMsg {
+
+    public String sapId { get; set; }
+    public String salesforceId { get; set; }
+    public String messid { get; set; }
+
+    public BusinessPartnerMsg Compte_C { get; set; }
+    public List<BusinessPartnerMsgWithoutContacts> Compte_S { get; set; }
+
+    public BusinessPartnerB2BCompositeMsg(
+        Opportunity oppy,
+        Account compteC,
+        List<Account> comptesS,
+        InvolvedStakeholder__c involvedStakeholderC,
+        List<InvolvedStakeholder__c> involvedStakeholdersS,
+        SalesAreaData__c sad,
+        Framework_Agreement__c fag,
+        Map<Id, Contact> cntcts,
+        Map<Id, List<String>> rolesByCntctIds
+    ) {
+        this.Compte_C = new BusinessPartnerMsg(
+            oppy,
+            compteC,
+            involvedStakeholderC,
+            sad,
+            fag,
+            cntcts,
+            rolesByCntctIds
+        );
+
+        /*
+         * Champs ajoutés à la racine du payload pour compatibilité Talend.
+         * Ils reprennent les valeurs du Compte_C.
+         */
+        this.sapId = this.Compte_C.sapId;
+        this.salesforceId = this.Compte_C.salesforceId;
+        this.messid = this.Compte_C.messid;
+
+        this.Compte_S = new List<BusinessPartnerMsgWithoutContacts>();
+
+        if (comptesS == null || comptesS.isEmpty()) {
+            return;
+        }
+
+        Map<Id, InvolvedStakeholder__c> stakeholderByCompteSId = new Map<Id, InvolvedStakeholder__c>();
+
+        if (involvedStakeholdersS != null) {
+            for (InvolvedStakeholder__c involvedStakeholderS : involvedStakeholdersS) {
+                if (
+                    involvedStakeholderS != null &&
+                    involvedStakeholderS.InvolvedAccount__c != null &&
+                    !stakeholderByCompteSId.containsKey(involvedStakeholderS.InvolvedAccount__c)
+                ) {
+                    stakeholderByCompteSId.put(
+                        involvedStakeholderS.InvolvedAccount__c,
+                        involvedStakeholderS
+                    );
+                }
+            }
+        }
+
+        Set<Id> comptesSAlreadyAdded = new Set<Id>();
+
+        for (Account compteS : comptesS) {
+            if (
+                compteS == null ||
+                comptesSAlreadyAdded.contains(compteS.Id) ||
+                !mustSendCompteS(compteC, compteS)
+            ) {
+                continue;
+            }
+
+            this.Compte_S.add(
+                new BusinessPartnerMsgWithoutContacts(
+                    oppy,
+                    compteS,
+                    stakeholderByCompteSId.get(compteS.Id),
+                    sad,
+                    fag
+                )
+            );
+
+            comptesSAlreadyAdded.add(compteS.Id);
+        }
+    }
+}
+
+    public class BusinessPartnerContactUpdateCompositeMsg {
+
+        public String sapId { get; set; }
+        public String salesforceId { get; set; }
+        public String messid { get; set; }
+
+        public BusinessPartnerMsg Compte_C { get; set; }
+        public List<BusinessPartnerMsgWithoutContacts> Compte_S { get; set; }
+
+        public BusinessPartnerContactUpdateCompositeMsg(
+            Account compteC,
+            Map<Id, Contact> cntcts,
+            Map<Id, List<String>> rolesByCntctIds
+        ) {
+            /*
+             * Payload dédiée à la modification Contact B2B hors contexte Opportunité.
+             * On garde le format Talend Compte_C / Compte_S, avec Compte_S vide.
+             */
+            this.Compte_C = new BusinessPartnerMsg(
+                new Opportunity(),
+                compteC,
+                new InvolvedStakeholder__c(),
+                new SalesAreaData__c(),
+                new Framework_Agreement__c(),
+                cntcts,
+                rolesByCntctIds,
+                true
+            );
+
+            this.sapId = this.Compte_C.sapId;
+            this.salesforceId = this.Compte_C.salesforceId;
+            this.messid = this.Compte_C.messid;
+            this.Compte_S = new List<BusinessPartnerMsgWithoutContacts>();
+        }
+    }
+
+    public class BusinessPartnerMsgWithoutContacts {
+
+        public String messid { get; set; }
+        public String salesforceId { get; set; }
+        public String sapId { get; set; }
+
+        public BasicData BasicData;
+        public AdditionnalData AdditionnalData;
+        public FinancialData FinancialData;
+        public List<Address> Addresses { get; set; }
+
+        public BusinessPartnerMsgWithoutContacts(
+            Opportunity oppy,
+            Account acc,
+            InvolvedStakeholder__c involvedStakeh,
+            SalesAreaData__c sad,
+            Framework_Agreement__c fag
+        ) {
+            account = acc;
+            opportunity = oppy;
+            involvedStakeholder = involvedStakeh;
+            salesAreaData = sad;
+            frameworkAgreement = fag;
+
+            this.messid = Intf_GenerallntService.getUMessageId();
+            this.salesforceId = account.Id;
+            this.sapId = account.Tech_SAP_Id__c;
+
+            this.BasicData = getB2BBasicData();
+            this.AdditionnalData = getB2BAdditionnalData();
+            this.FinancialData = getB2BFinancialData();
+            this.Addresses = getB2BAddresses();
         }
     }
 
     private static List<ContactSAP> getB2BContacts(Map<Id, Contact> cntcts, Map<Id, List<String>> rolesByContactIds) {
+        return getB2BContacts(cntcts, rolesByContactIds, false);
+    }
+
+    private static List<ContactSAP> getB2BContacts(Map<Id, Contact> cntcts, Map<Id, List<String>> rolesByContactIds, Boolean includeContactsWithoutRoleContact) {
 
         List<ContactSAP> contacts = new List<ContactSAP>();
 
         Integer index = 1;
-        if ( cntcts==null ) { return contacts ; }
+        if (cntcts == null || cntcts.isEmpty()) { return contacts; }
 
         for (Contact contact : cntcts.values()) {
 
-            List<String> relCat = rolesByContactIds.get(contact.Id);
+            List<String> relCat = rolesByContactIds == null ? null : rolesByContactIds.get(contact.Id);
+            Boolean hasRoleContact = relCat != null && !relCat.isEmpty();
 
-            if (relCat != null ) {
+            // En modification Contact B2B, on doit envoyer le contact même sans RoleContact__c.
+            if (hasRoleContact || includeContactsWithoutRoleContact == true) {
+                String relCatString = hasRoleContact ? String.join(relCat, ',') : contact.Role__c;
+
                 ContactSAP contactSAP = new ContactSAP();
                 contactSAP.contactInfo = new ContactInfo(contact);
-                contactSAP.contactRel = new ContactRel(contact, index, String.join(relCat, ','));
+                contactSAP.contactRel = new ContactRel(contact, index, relCatString);
 
                 contacts.add(contactSAP);
                 index++;
             }
 //            String relCatString = relCat != null ? String.join(relCat, ',') : null;
-
         }
 
         return contacts;
-
     }
 
     private static BasicData getB2CBasicData() {
@@ -293,7 +292,7 @@ public with sharing class Intf_BusinessPartnerSchemaBuilder {
         basicData.salutation = String.isNotBlank(contact.Salutation) ? contact.Salutation : 'Monsieur';
         basicData.lastname = contact.LastName;
         basicData.firstname = contact.FirstName;
-        basicData.phone = contact.Phone;
+        basicData.phone = contact.Telephone_fixe__c;
         basicData.mobilePhone = contact.MobilePhone;
         basicData.emailAddress = contact.Email;
         basicData.paymentType = PAYMENT_TYPE;
@@ -303,9 +302,9 @@ public with sharing class Intf_BusinessPartnerSchemaBuilder {
         // basicData.legalEntity = salesAreaData.LegalEntityCode__c;
         basicData.legalEntity = business_area__mdt.getInstance(pays)?.CompanyCode__c;
         basicData.codeLang = String.isBlank(contact.TECH_SAP_Language__c) ? LANGUAGE_DEFAULT : contact.TECH_SAP_Language__c;
-
-        return BasicData;
-
+		basicData.IdNationalType = contact.ID_national_1_type__c;
+        basicData.IDNationalValeur = contact.ID_national_1_Valeur__c;
+        return basicData;
     }
 
     private static BasicData getB2BBasicData() {
@@ -326,13 +325,12 @@ public with sharing class Intf_BusinessPartnerSchemaBuilder {
         basicData.legalEntity = business_area__mdt.getInstance(pays)?.CompanyCode__c;
         basicData.codeLang = account.TECH_SAP_Language__c == null ? LANGUAGE_DEFAULT : account.TECH_SAP_Language__c;
         basicData.emailAddress = account.DB_Email_Contact__c;
-        basicData.partnerRole = involvedStakeholder.Role__c;
+        basicData.partnerRole = involvedStakeholder == null ? null : involvedStakeholder.Role__c;
         // basicData.lastname = account.NomCommercial__c;
         basicData.lastname = account.Name;
         basicData.searchTerm = String.isNotBlank(basicData.businessPartnerName) && basicData.businessPartnerName.length() >= 20 ? basicData.businessPartnerName.left(20) : basicData.businessPartnerName;
 
         return basicData;
-
     }
 
     private static AdditionnalData getB2BAdditionnalData() {
@@ -373,7 +371,6 @@ public with sharing class Intf_BusinessPartnerSchemaBuilder {
         return additionnalData;
     }
 
-
     private static FinancialData getB2CFinancialData() {
 
         FinancialData financialData = new FinancialData();
@@ -382,7 +379,7 @@ public with sharing class Intf_BusinessPartnerSchemaBuilder {
         financialData.custTaxCategory = FINANCIAL_CUST_TAX_CAT;
         financialData.custTaxClassifaction = contact.classification_fiscale_client__c;
         financialData.invoiceDate = INVOICE_DATE;
-         financialData.groupingType = GROUPING_TYPE;
+        financialData.groupingType = GROUPING_TYPE;
         financialData.invoiceGrouping = INVOICE_GROUPING;
         financialData.custPriceGroup = '02';
         financialData.custGroup1 = 'RF';
@@ -397,7 +394,6 @@ public with sharing class Intf_BusinessPartnerSchemaBuilder {
         financialData.paymentMethod = System.Label.Intf_Default_Payment_Methods;
 
         return financialData;
-
     }
 
     private static FinancialData getB2BFinancialData() {
@@ -408,18 +404,29 @@ public with sharing class Intf_BusinessPartnerSchemaBuilder {
         String paymentType = PAYMENT_TYPE;
         String tax = '';
         String taxType;
-        if(String.isBlank(account.DB_Valeur_Taxe__c) && account.BillingCountryCode == 'LU') {
+        
+        if (String.isBlank(account.DB_Valeur_Taxe__c) && account.BillingCountryCode == 'LU') {
             tax = account.DB_Valeur_ID_Prefere__c;
-            if(String.isNotBlank(tax)){
+            if (String.isNotBlank(tax)) {
                 taxType = 'Registration Number (LU1)';
             }
-        } else if(account.BillingCountryCode == 'FR' || account.BillingCountryCode == 'RE' || account.BillingCountryCode == 'GP' || account.BillingCountryCode == 'MQ') {
+        } else if (account.BillingCountryCode == 'FR' || account.BillingCountryCode == 'RE' || account.BillingCountryCode == 'GP' || account.BillingCountryCode == 'MQ') {
             tax = account.DB_Autre_Identifiant_National__c + '-' + account.DB_Valeur_ID_Prefere__c + '-' +  account.DB_Valeur_Taxe__c;
             taxType = 'SIREN (FR)-SIRET (FR)-Numéro de TVA intracommunautaire (FR)';
-        } else if(account.DB_Adresse_Code_Pays__c == 'MC') {
+        } else if (account.DB_Adresse_Code_Pays__c == 'MC') {
             tax = account.DB_Valeur_ID_Prefere__c;
             taxType = 'Trade and Industry Register Number (MC1)';
-        } else {
+        } Else if(account.DB_Adresse_Code_Pays__c == 'ES' || account.BillingCountryCode == 'ES' ){
+            taxType = 'Espagne : numéro NIF';
+            tax = account.DB_Valeur_ID_Prefere__c;
+            
+        }
+        Else if(account.DB_Adresse_Code_Pays__c == 'PT' || account.BillingCountryCode == 'PT' )
+        {
+            taxType = 'Portugal : n° d\'identification fiscale';
+            tax = account.DB_Valeur_ID_Prefere__c;
+        }
+        else {
             tax = account.DB_Valeur_Taxe__c;
             taxType = account.DB_ID_Prefere__c;
         }
@@ -432,7 +439,7 @@ public with sharing class Intf_BusinessPartnerSchemaBuilder {
         // financialData.salesOrg = salesAreaData.LegalEntityName__c;
         financialData.salesOrg = business_area__mdt.getInstance(pays)?.SalesOrga__c;
         // financialData.salesOrg = chosenEntity;
-        financialData.currencyCode = String.isNotBlank(account.CurrencyIsoCode) ? account.CurrencyIsoCode : 'EUR' ;
+        financialData.currencyCode = String.isNotBlank(account.CurrencyIsoCode) ? account.CurrencyIsoCode : 'EUR';
 //        financialData.condPay = 'Transer'; //TODO check With Roméo
         financialData.language = account.TECH_SAP_Language__c == null ? LANGUAGE_DEFAULT : account.TECH_SAP_Language__c;
         financialData.departureCountry = business_area__mdt.getInstance(pays)?.DepartureCountry__c;
@@ -466,7 +473,6 @@ public with sharing class Intf_BusinessPartnerSchemaBuilder {
         System.debug('========================== Intf_BusinessPartnerSchemaBuilder getB2BFinancialData paymentType: ' + financialData.paymentType);
 
         return financialData;
-
     }
 
 //    private static ContactInfo getB2BContactInfo() {
@@ -482,7 +488,7 @@ public with sharing class Intf_BusinessPartnerSchemaBuilder {
         List<Address> addresses = new List<Address>();
 
         Address address = new Address();
-        if(account.recordTypeId == Label.ACC_RecordTypeId_CompteSite) {
+        if (account.recordTypeId == Label.ACC_RecordTypeId_CompteSite) {
             address.address = account.Ligne1Exploitation__c;
             address.line2 = account.Ligne2Exploitation__c;
             address.line3 = account.Ligne3Exploitation__c;
@@ -502,7 +508,6 @@ public with sharing class Intf_BusinessPartnerSchemaBuilder {
             address.country = account.PaysExploitation__c == 'MONACO' ? 'MC' : account.CodePays__c;
         }
         address.partnerFunction = PARTNER_FUNCTION_INVOICE;
-        
 
         addresses.add(address);
 
@@ -538,7 +543,6 @@ public with sharing class Intf_BusinessPartnerSchemaBuilder {
         return addresses;
     }
 
-
     public class BasicData {
         public String accountNumber { get; set; }
         public Integer category { get; set; }
@@ -557,7 +561,8 @@ public with sharing class Intf_BusinessPartnerSchemaBuilder {
         public String lastname { get; set; }
         public String firstname { get; set; }
         public String searchTerm { get; set; }
-
+        public String IDNationalType { get; set; }
+        public String IDNAtionalValeur { get; set; }
     }
 
     public class AdditionnalData {
@@ -570,7 +575,6 @@ public with sharing class Intf_BusinessPartnerSchemaBuilder {
         public String boitePostale { get; set; }
         public String name2 { get; set; }
         public String name3 { get; set; }
-
     }
 
     public class ContactInfo {
@@ -591,7 +595,6 @@ public with sharing class Intf_BusinessPartnerSchemaBuilder {
             this.firstName = contact.FirstName;
             this.salesforceId = contact.Id;
         }
-
     }
 
     public class FinancialData {
@@ -615,7 +618,6 @@ public with sharing class Intf_BusinessPartnerSchemaBuilder {
         public String invoiceDate { get; set; }
         public String groupingType { get; set; }
         public String invoiceGrouping { get; set; }
-
     }
 
     public class Address {
@@ -631,7 +633,6 @@ public with sharing class Intf_BusinessPartnerSchemaBuilder {
         public String line3 { get; set; }
         public String line4 { get; set; }
         public String state { get; set; }
-
     }
 
     public class ContactSAP {
@@ -663,10 +664,35 @@ public with sharing class Intf_BusinessPartnerSchemaBuilder {
             this.relCat = relCategory;
             this.contactFunction = contact.Fonction__c;
             this.contactService = contact.ServiceDepartement__c;
-            this.phone = contact.Phone;
+            this.phone = contact.Telephone_fixe__c;
             this.mobilePhone = contact.MobilePhone;
             this.fax = contact.Fax;
             this.email = contact.Email;
         }
+    }
+
+    private static Boolean mustSendCompteS(Account compteC, Account compteS) {
+        if (compteC == null || compteS == null) {
+            return false;
+        }
+
+        // Le Compte_S est envoyé uniquement s'il n'a pas encore de SAP ID.
+        if (String.isNotBlank(compteS.Tech_SAP_Id__c)) {
+            return false;
+        }
+
+        String dunsCompteC = normalizeDuns(compteC.DB_DUNS_Number__c);
+        String dunsCompteS = normalizeDuns(compteS.DUNS_SITE__c);
+
+        // Si un des deux DUNS est vide, on ne peut pas dédupliquer : on envoie le Compte_S.
+        if (String.isBlank(dunsCompteC) || String.isBlank(dunsCompteS)) {
+            return true;
+        }
+
+        return dunsCompteC != dunsCompteS;
+    }
+
+    private static String normalizeDuns(String duns) {
+        return String.isBlank(duns) ? null : duns.trim();
     }
 }

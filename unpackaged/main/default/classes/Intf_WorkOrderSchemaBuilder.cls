@@ -52,6 +52,12 @@ public with sharing class Intf_WorkOrderSchemaBuilder {
         public String sfcaseid { get; set; }
         public String agenceintervenante { get; set; }
         public String organisationservice { get; set; }
+        //adresse
+        public String Rue { get; set; }
+		public String CodePostal { get; set; }
+		public String Ville { get; set; }
+		public String Pays { get; set; }
+		public String incident_client { get; set; }
 
         public BasicData(String agenceSAP) {
 
@@ -64,11 +70,18 @@ public with sharing class Intf_WorkOrderSchemaBuilder {
             String infoContact;
 
             if (workOrder.Recordtype__c.contains(WO_TYPE_BREAKDOWN)) {
+                //Adresse split
+                this.Rue = caseInfo.Rue_Lieu__c != null ? caseInfo.Rue_Lieu__c : '';
+                this.CodePostal = caseInfo.Code_postal__c != null ? caseInfo.Code_postal__c : '';
+                this.Ville = caseInfo.Ville__c != null ? caseInfo.Ville__c : '';
+                this.Pays = caseInfo.Pays__c != null ? caseInfo.Pays__c : '';
+    			this.incident_client = caseInfo.Description_incident_client__c;
+    			 //InfoContact
+				//Contact chauffeur + Full Adresse + Incident client
                 infoContact = caseInfo.Nom_Chauffeur__c + ' -- ' + caseInfo.N_Tel_Chauffeur__c + '-- Adresse: ' + caseInfo.Rue_Lieu__c + ' ';
                 infoContact += caseInfo.Code_postal__c + ' ' + caseInfo.Ville__c + ' ' + caseInfo.Pays__c;
-                infoContact += ' -- Incident client: ' + caseInfo.Description_incident_client__c;
-
-//                this.notetravaux = caseInfo.Description_incident_client__c;
+                infoContact += ' -- Incident client: ' + caseInfo.Description_incident_client__c; 
+         
 
             } else {
                 Contact contact;

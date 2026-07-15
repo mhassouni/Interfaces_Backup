@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Translations xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customLabels>
+        <label><!-- Intf Default Oppy BP Status Sync --></label>
+        <name>Intf_Default_Oppy_BP_Status_Sync</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Intf_Default_Payment_Methods --></label>
+        <name>Intf_Default_Payment_Methods</name>
+    </customLabels>
+</Translations>

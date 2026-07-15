@@ -35,6 +35,11 @@ public with sharing class Intf_WorkOrderSAPMessage {
         public String datetimeRetour { get; set; }
         public String datetimeDepart { get; set; }
         // public String raisonFermeture { get; set; }
+        public String Rue { get; set; }
+        public String CodePostal { get; set; }
+        public String Ville { get; set; }
+        public String Pays { get; set; }
+        public String incident_client { get; set; }
     }
 
     public class Parc {

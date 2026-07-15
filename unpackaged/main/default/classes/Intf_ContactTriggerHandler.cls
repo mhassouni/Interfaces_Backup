@@ -49,7 +49,7 @@ public with sharing class Intf_ContactTriggerHandler {
                         oldcontc.Pays_Facturation__c != contc.Pays_Facturation__c ||
                         oldcontc.PaysLivraison__c != contc.PaysLivraison__c ||
                         oldcontc.PaysFacturation__c != contc.PaysFacturation__c ||
-                        oldcontc.Phone != contc.Phone ||
+                        oldcontc.Telephone_fixe__c != contc.Telephone_fixe__c ||
                         oldcontc.Fax != contc.Fax ||
                         oldcontc.Title != contc.Title ||
                         oldcontc.Role__c != contc.Role__c ||
@@ -145,7 +145,6 @@ public with sharing class Intf_ContactTriggerHandler {
         Map<Id, Account> accountByIds = new Map<Id, Account>();
         Set<Id> accountIds = new Set<Id>();
         Map<Id, List<String>> rolesByContactIds = new Map<Id, List<String>>();
-        Map<Id, Contact> contactToSend = new Map<Id, Contact>();
         Map<Id, Id> AccountIdsByContactIds = new Map<Id, Id>();
 
         // for (InvolvedStakeholder__c involvedStakeholder : [SELECT Id, InvolvedAccount__c, Role__c, Opportunity__c, Opportunity__r.SalesAreaData__c, InvolvedAccount__r.OK_Interface__c FROM InvolvedStakeholder__c WHERE Opportunity__c in :oppiesToSend.keySet() AND InvolvedAccount__c IN :accountIds]) {
@@ -160,7 +159,7 @@ public with sharing class Intf_ContactTriggerHandler {
         // }
 
         for (AccountContactRelation acr : [
-                SELECT Id, Contact.Fonction__c, Contact.ServiceDepartement__c, Contact.MobilePhone, Contact.Fax, Contact.Email, Contact.Salutation, Contact.FirstName, Contact.LastName, AccountId, Contact.TECH_SAP_Language__c, Contact.SAP_ID__c, ContactId
+                SELECT Id, Contact.Fonction__c, Contact.ServiceDepartement__c, Contact.Telephone_fixe__c,Contact.MobilePhone, Contact.Fax, Contact.Email, Contact.Salutation, Contact.FirstName, Contact.LastName, AccountId, Contact.TECH_SAP_Language__c, Contact.SAP_ID__c, ContactId
                 FROM AccountContactRelation
                 WHERE ContactId in :contactsB2BToSend.keySet()
         ]) {
@@ -183,10 +182,11 @@ public with sharing class Intf_ContactTriggerHandler {
         // System.debug('========================== Intf_ContactTriggerHandler sendB2BLinkedBPs contactIds: ' + contactIds);
 
         for (RoleContact__c roleContact : [
-                SELECT Id, Contact__c, Role__c, Contact__r.Fonction__c, Contact__r.ServiceDepartement__c, Contact__r.MobilePhone, Contact__r.Fax, Contact__r.Email, Contact__r.Salutation, Contact__r.FirstName,
+                SELECT Id, Contact__c, Role__c,Contact__r.Telephone_fixe__c, Contact__r.Fonction__c, Contact__r.ServiceDepartement__c, Contact__r.MobilePhone, Contact__r.Fax, Contact__r.Email, Contact__r.Salutation, Contact__r.FirstName,
                         Contact__r.LastName, Contact__r.AccountId, Contact__r.TECH_SAP_Language__c, Contact__r.SAP_ID__c
                 FROM RoleContact__c
                 WHERE Contact__c in :contactsB2BToSend.keySet()
+                AND (Role__c != 'Donneur d\'ordre secondaire' OR Role__c = null)
         ]) {
 
             System.debug('========================== Intf_ContactTriggerHandler sendB2BLinkedBPs roleContact: ' + roleContact);
@@ -221,7 +221,7 @@ public with sharing class Intf_ContactTriggerHandler {
         // System.debug('========================== Intf_ContactTriggerHandler sendB2BLinkedBPs sadByIds: ' + sadByIds);
         // System.debug('========================== Intf_ContactTriggerHandler sendB2BLinkedBPs sadIds: ' + sadIds);
 
-        List<Intf_BusinessPartnerSchemaBuilder.BusinessPartnerMsg> bpMessages = new List<Intf_BusinessPartnerSchemaBuilder.BusinessPartnerMsg>();
+        List<Intf_BusinessPartnerSchemaBuilder.BusinessPartnerContactUpdateCompositeMsg> bpMessages = new List<Intf_BusinessPartnerSchemaBuilder.BusinessPartnerContactUpdateCompositeMsg>();
 
         // for (Id accountId : accountsToSend) {
         //     Id oppyId = oppyIdsByAccountIds.get(accountId);
@@ -236,8 +236,14 @@ public with sharing class Intf_ContactTriggerHandler {
         //     bpMessages.add(new Intf_BusinessPartnerSchemaBuilder.BusinessPartnerMsg(oppy, accountByIds.get(accountId), involvedStakeholder, sad, agreementsBySaIds.get(sad.SalesArea__c), contactsByAccountIds.get(accountId), rolesByContactIds));
         // }
         for(Contact cont : contactsB2BToSend.values()){
+            Map<Id, Contact> contactToSend = new Map<Id, Contact>();
             contactToSend.put(cont.Id, cont);
-            bpMessages.add(new Intf_BusinessPartnerSchemaBuilder.BusinessPartnerMsg(new Opportunity(), accountByIds.get(AccountIdsByContactIds.get(cont.Id)), new InvolvedStakeholder__c(), new SalesAreaData__c(), new Framework_Agreement__c(), contactToSend, rolesByContactIds));
+
+            /*
+             * Format composite dédié à l'update Contact B2B :
+             * Compte_C = compte lié au contact, Compte_S = liste vide.
+             */
+            bpMessages.add(new Intf_BusinessPartnerSchemaBuilder.BusinessPartnerContactUpdateCompositeMsg(accountByIds.get(AccountIdsByContactIds.get(cont.Id)), contactToSend, rolesByContactIds));
         }
 
         if (!bpMessages.isEmpty()) {
